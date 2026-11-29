@@ -3,6 +3,15 @@
 `@naviyra/blockly-field-flydown` starts at 1.0.0. The 3.0.0 entry below, and its
 mentions of 2.0.0, use this plugin's earlier version numbering.
 
+## 1.1.1 (2026-11-29)
+
+### Fixed
+
+- Flydown blocks no longer stack on top of each other on Blockly 13.5.0, which
+  moved block positioning into `Flyout.reflow()`
+- Right-to-left workspaces keep the blocks inside the flydown
+- Opening with Alt+Down no longer shifts the flydown contents sideways
+
 ## 1.1.0 (2026-11-29)
 
 ### Added
