@@ -38,6 +38,8 @@ Flydown.prototype.init = function(workspace) {
   // previously passed here was already ignored on Blockly 12.
   Blockly.Flyout.prototype.init.call(this, workspace);
   this.workspace_.setTheme(workspace.getTheme());
+  // The popup is sized to fit its blocks, so focusing one must not scroll it.
+  this.workspace_.scrollBoundsIntoView = () => {};
 
   Blockly.browserEvents.bind(this.svgGroup_, 'keydown', this, (e) => {
     if (e.key !== 'Escape' || !this.isVisible()) {
@@ -104,7 +106,9 @@ Flydown.prototype.showAt = function(xmlList, x, y) {
   this.svgGroup_.setAttribute('transform', 'translate(' + x + ', ' + y + ')');
 };
 
-Flydown.prototype.reflow = function() {
+// Overrides the sizing step only. Core's reflow() must stay in charge, because
+// since Blockly 13.5 it is also what positions the blocks.
+Flydown.prototype.reflowInternal_ = function() {
   this.workspace_.scale = this.targetWorkspace.scale;
   const scale = this.workspace_.scale;
   const margin = this.CORNER_RADIUS * scale;
@@ -130,28 +134,19 @@ Flydown.prototype.reflow = function() {
     minTop = this.CORNER_RADIUS;
   }
 
+  const inset = this.CORNER_RADIUS + this.tabWidth_;
+  if (this.RTL) {
+    // Right-align, mirroring the left-to-right padding.
+    const boxes = blocks.map((block) => block.getBoundingRectangle());
+    maxRight = inset + Math.max(0, ...boxes.map((box) => box.getWidth()));
+    blocks.forEach((block, i) => {
+      const right = maxRight + this.CORNER_RADIUS - inset;
+      block.moveBy(right - boxes[i].right, 0);
+    });
+  }
+
   const flydownWidth = maxRight * scale + margin;
   const flydownHeight = maxVisualBottom * scale + minTop * scale;
-
-  if (this.width_ != flydownWidth) {
-    for (let j = 0, block; block = blocks[j]; j++) {
-      const blockHW = block.getHeightWidth();
-      const blockXY = block.getRelativeToSurfaceXY();
-      if (this.RTL) {
-
-        const dx = flydownWidth - margin - scale * (this.tabWidth_ - blockXY.x);
-        block.moveBy(dx, 0);
-        blockXY.x += dx;
-      }
-      if (block.flyoutRect_) {
-        block.flyoutRect_.setAttribute('width', blockHW.width);
-        block.flyoutRect_.setAttribute('height', blockHW.height);
-        block.flyoutRect_.setAttribute('x',
-            this.RTL ? blockXY.x - blockHW.width : blockXY.x);
-        block.flyoutRect_.setAttribute('y', blockXY.y);
-      }
-    }
-  }
 
   this.width_ = flydownWidth;
   this.height_ = flydownHeight;
