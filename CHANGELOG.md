@@ -1,6 +1,25 @@
 # Changelog
 
-## 3.0.0
+`@naviyra/blockly-field-flydown` starts at 1.0.0. The 3.0.0 entry below, and its
+mentions of 2.0.0, use this plugin's earlier version numbering.
+
+## Unreleased
+
+### Added
+
+- Touch and pen: long-press the field to open its flydown
+- Keyboard: Alt+Down on a focused field opens the flydown, Escape closes it
+- TypeScript declarations
+
+### Fixed
+
+- `xmlData` and `displayLocation` in JSON block definitions are no longer dropped
+- Field text is XML-escaped, and `$` sequences stay literal, in `{{text}}`
+- Fields use their own workspace's flydown instead of the main workspace's, and
+  no longer throw on dispose when there is none
+- A pending hover is cancelled when its field is disposed
+
+## 3.0.0 (earlier numbering)
 
 Peer dependency bump: Blockly **12.x → 13.x**. Flydown interaction is intended to match 2.0.0.
 
@@ -30,7 +49,7 @@ These were already unused on Blockly 12 (core had already renamed or moved the h
 | --- | --- |
 | Keyboard navigation | Built into Blockly 13 by default. `show()` focuses flyout contents and sets ARIA. Mouse open/close is unchanged. |
 | Drop position from the flydown | Already used core’s private `positionNewBlock` on v12 (`Flydown.placeNewBlock_` never ran). v13 uses `BlockDragStrategy.positionNewBlock` (screen ↔ workspace mapping). We did **not** wire the unused XML clone path, because that would change today’s drop, not preserve it. |
-| Field keyboard/ARIA | Core `FieldInput` now has focus/ARIA hooks. This field is still mouse-only (`mouseover` / `mouseout`). |
+| Field keyboard/ARIA | Core `FieldInput` now has focus/ARIA hooks. In that release this field was still mouse-only (`mouseover` / `mouseout`). |
 
 ### Other
 
