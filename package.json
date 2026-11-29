@@ -4,6 +4,7 @@
   "description": "Custom Blockly Input Fields with Flydown and Renderer Components",
   "main": "dist/index.js",
   "module": "src/index.js",
+  "types": "src/index.d.ts",
   "unpkg": "dist/index.js",
   "type": "module",
   "scripts": {

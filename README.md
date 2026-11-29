@@ -5,8 +5,8 @@
 A custom Blockly field that provides a text input with a flydown menu.
 
 You can see a demo version of a Blockly app that has integrated this plugin
-[here](https://github.com/Rainbowmarket/blockly-field-flydown).  The code for that
-demo is [here](https://rainbowmarket.github.io/blockly-field-flydown/test/).
+[here](https://rainbowmarket.github.io/blockly-field-flydown/test/).  The code for that
+demo is [here](https://github.com/Rainbowmarket/blockly-field-flydown).
 
 ## 🚀 Installation
 To install this library, run the following command:
@@ -109,13 +109,27 @@ const workspace = Blockly.inject('blocklyDiv', {
 FieldFlydown.init(workspace);
 ```
 
+Call `FieldFlydown.init` once for each workspace you inject.
+
+### 4️⃣ Open the Flydown
+
+| Input | Action |
+| --- | --- |
+| Mouse | Hover over the field |
+| Touch / pen | Long-press the field (a tap still edits the text) |
+| Keyboard | Focus the field and press <kbd>Alt</kbd>+<kbd>↓</kbd>. <kbd>Esc</kbd> closes it. |
+
+TypeScript declarations are included.
+
 ## 📷 Example Block Image
 ![Custom Block](readme-media/Custom_Block.png "Block")
 
 ## 🔧 Compatibility
-Ensure that your Blockly version is **13.x** (peer dependency `^13.0.0`) for full compatibility. This plugin’s 2.x line targeted Blockly 12.
+Ensure that your Blockly version is **13.x** (peer dependency `^13.0.0`) for full compatibility.
 
 ## 📚 Explaining `{{text}}`
+
+The text is XML-escaped when inserted, so names containing `<` or `&` are safe.
 
 The `{{text}}` in the XML block definition is a **placeholder** for dynamically inserted text values that will be updated when interacting with the Blockly field. It represents a **dynamic value** that can be modified based on user input or logic in the Blockly environment. Specifically:
 

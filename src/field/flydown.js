@@ -39,6 +39,20 @@ Flydown.prototype.init = function(workspace) {
   Blockly.Flyout.prototype.init.call(this, workspace);
   this.workspace_.setTheme(workspace.getTheme());
 
+  Blockly.browserEvents.bind(this.svgGroup_, 'keydown', this, (e) => {
+    if (e.key !== 'Escape' || !this.isVisible()) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const field = this.field_;
+    this.hide();
+    const block = field && field.getSourceBlock();
+    if (block && !block.isDisposed()) {
+      Blockly.getFocusManager().focusNode(field);
+    }
+  });
+
   const componentManager = workspace.getComponentManager();
   if (!componentManager.hasCapability(this.id, Blockly.ComponentManager.Capability.AUTOHIDEABLE)) {
       componentManager.addCapability(this.id, Blockly.ComponentManager.Capability.AUTOHIDEABLE);
@@ -196,7 +210,10 @@ Flydown.prototype.shouldHide = true;
 Flydown.prototype.hide = function() {
   if (this.shouldHide) {
     Blockly.Flyout.prototype.hide.call(this);
-    FieldTextInputWithFlydown.openFieldFlydown_ = null;
+    // Another workspace's flydown may be the open one.
+    if (FieldTextInputWithFlydown.openFieldFlydown_ === this.field_) {
+      FieldTextInputWithFlydown.openFieldFlydown_ = null;
+    }
   }
   this.shouldHide = true;
 };
