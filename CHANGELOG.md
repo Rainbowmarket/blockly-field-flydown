@@ -3,6 +3,14 @@
 `@naviyra/blockly-field-flydown` starts at 1.0.0. The 3.0.0 entry below, and its
 mentions of 2.0.0, use this plugin's earlier version numbering.
 
+## Unreleased
+
+### Added
+
+- Scrollable flydowns: set `FieldTextInputWithFlydown.MAX_HEIGHT`, or
+  `maxHeight` per field (`setMaxHeight()` or JSON), to cap the height. Longer
+  contents scroll with the mouse wheel, a draggable scrollbar, or keyboard focus
+
 ## 1.1.1 (2026-11-29)
 
 ### Fixed

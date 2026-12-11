@@ -119,6 +119,22 @@ Call `FieldFlydown.init` once for each workspace you inject.
 | Touch / pen | Long-press the field (a tap still edits the text) |
 | Keyboard | Focus the field and press <kbd>Alt</kbd>+<kbd>↓</kbd>. <kbd>Esc</kbd> closes it. |
 
+### 5️⃣ Scroll a Long Flydown (optional)
+By default the flydown grows to fit all its blocks. Set a maximum height, in
+screen pixels, and the blocks scroll inside it instead. Use the mouse wheel, or
+drag the scrollbar (which also works with touch). Keyboard focus scrolls to the
+focused block.
+
+```js
+// For every flydown field:
+FieldTextInputWithFlydown.MAX_HEIGHT = 300;
+
+// For one field (overrides MAX_HEIGHT):
+new FieldTextInputWithFlydown('item', xmlData).setMaxHeight(200);
+```
+
+In JSON, add `"maxHeight": 200` to the field's definition. `null` means no limit.
+
 TypeScript declarations are included.
 
 ## 📷 Example Block Image

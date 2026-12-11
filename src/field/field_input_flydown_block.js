@@ -28,17 +28,36 @@ export class FieldTextInputWithFlydown extends Blockly.FieldTextInput {
     static DISPLAY_BELOW = 'BELOW';
     static DISPLAY_RIGHT = 'RIGHT';
     static DISPLAY_LOCATION = FieldTextInputWithFlydown.DISPLAY_BELOW;
+    /**
+     * Default tallest a flydown may be, in screen pixels, before its blocks
+     * scroll. Null means no limit.
+     */
+    static MAX_HEIGHT = null;
 
     constructor(name, xmlData, opt_displayLocation) {
         super(name);
         this.EDITABLE = true;
         this.displayLocation = opt_displayLocation || FieldTextInputWithFlydown.DISPLAY_RIGHT;
         this.xmlData = xmlData || '';
+        /**
+         * Tallest this field's flydown may be, in screen pixels, before its
+         * blocks scroll. Null uses FieldTextInputWithFlydown.MAX_HEIGHT.
+         */
+        this.maxHeight = null;
+    }
+
+    /** Sets the flydown's maximum height. Returns this field, for chaining. */
+    setMaxHeight(maxHeight) {
+        this.maxHeight = maxHeight;
+        return this;
     }
 
     static fromJson(options) {
         const text = Blockly.utils.parsing.replaceMessageReferences(options.text);
         const field = new this(text, options.xmlData, options.displayLocation);
+        if (options.maxHeight !== undefined) {
+            field.setMaxHeight(options.maxHeight);
+        }
         field.configure_(options);
         return field;
     }
@@ -250,6 +269,8 @@ export class FieldTextInputWithFlydown extends Blockly.FieldTextInput {
         xy.y += borderBBox.height * scale + 5;
     
         flydown.field_ = this;
+        flydown.maxHeight_ = this.maxHeight != null ?
+            this.maxHeight : FieldTextInputWithFlydown.MAX_HEIGHT;
         flydown.showAt(blocksXMLList, xy.x, xy.y);
         FieldTextInputWithFlydown.openFieldFlydown_ = this;
     }

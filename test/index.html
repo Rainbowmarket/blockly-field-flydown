@@ -56,6 +56,16 @@ const getSetFlydownXml = `
   </xml>
 `;
 
+// Many blocks, so the flydown scrolls (see setMaxHeight below).
+const fieldsFlydownXml = `
+  <xml>
+    ${['id', 'name', 'email', 'city', 'tier'].map((f) => `
+    <block type="flydown_set"><field name="VAR">{{text}}.${f}</field></block>`).join('')}
+    ${['id', 'name', 'email', 'city', 'tier'].map((f) => `
+    <block type="flydown_get"><field name="VAR">{{text}}.${f}</field></block>`).join('')}
+  </xml>
+`;
+
 Blockly.common.defineBlocks({
   custom_text_input: {
     init: function() {
@@ -104,6 +114,18 @@ Blockly.common.defineBlocks({
       this.setNextStatement(true);
       this.setTooltip('Change a named number. Hover the name for related blocks.');
       this.setColour(330);
+    }
+  },
+  flydown_fields: {
+    init: function() {
+      this.appendDummyInput()
+        .appendField('fields of')
+        .appendField(new FieldTextInputWithFlydown('customer', fieldsFlydownXml)
+          .setMaxHeight(200), 'VAR');
+      this.setPreviousStatement(true);
+      this.setNextStatement(true);
+      this.setTooltip('Its flydown has ten blocks and scrolls past 200px.');
+      this.setColour(200);
     }
   },
   flydown_print: {
@@ -155,6 +177,9 @@ js.forBlock['flydown_change'] = function(block, generator) {
   const delta = generator.valueToCode(block, 'DELTA', js.ORDER_ADDITION) || '0';
   return `${name} = (${name} || 0) + ${delta};\n`;
 };
+js.forBlock['flydown_fields'] = function() {
+  return '';
+};
 js.forBlock['flydown_print'] = function(block, generator) {
   const name = generator.getVariableName(block.getFieldValue('VAR'));
   return `console.log(${name});\n`;
@@ -190,6 +215,7 @@ js.forBlock['flydown_for'] = function(block, generator) {
           </block>
           <block type="flydown_print"></block>
           <block type="flydown_for"></block>
+          <block type="flydown_fields"></block>
         </category>
         <category name="Logic" colour="#5C81A6">
           <block type="controls_if"></block>
@@ -372,6 +398,10 @@ js.forBlock['flydown_for'] = function(block, generator) {
     block.setMovable(false);
     block.setDeletable(false);
     block.moveBy(15 - block.getRelativeToSurfaceXY().x, 15 - block.getRelativeToSurfaceXY().y);
+    const fields = workspace.newBlock('flydown_fields');
+    fields.initSvg();
+    fields.render();
+    fields.moveBy(320, 15);
   </script>
 </body>
 </html>

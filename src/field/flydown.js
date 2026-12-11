@@ -14,6 +14,16 @@ Flydown.prototype.previousCSSClassName_ = '';
 
 Flydown.prototype.VERTICAL_SEPARATION_FACTOR = 1;
 
+/** Tallest the flydown may be, in screen pixels. Null means no limit. */
+Flydown.prototype.maxHeight_ = null;
+/** How far the contents are scrolled, in screen pixels. */
+Flydown.prototype.scrollY_ = 0;
+/** Height of all the contents, in screen pixels. */
+Flydown.prototype.contentHeight_ = 0;
+Flydown.prototype.SCROLLBAR_WIDTH = 6;
+
+let clipPathCount = 0;
+
 Flydown.prototype.createDom = function(cssClassName) {
 
   this.previousCSSClassName_ = cssClassName; 
@@ -21,7 +31,21 @@ Flydown.prototype.createDom = function(cssClassName) {
       Blockly.utils.dom.createSvgElement('g', {'class': cssClassName}, null);
   this.svgBackground_ =
       Blockly.utils.dom.createSvgElement('path', {}, this.svgGroup_);
-  this.svgGroup_.appendChild(this.workspace_.createDom());
+
+  // Keeps the blocks inside the background when the contents scroll.
+  const clipId = 'blocklyFieldFlydownClip' + (++clipPathCount);
+  const defs = Blockly.utils.dom.createSvgElement('defs', {}, this.svgGroup_);
+  const clipPath = Blockly.utils.dom.createSvgElement(
+      'clipPath', {'id': clipId}, defs);
+  this.clipPath_ = Blockly.utils.dom.createSvgElement('path', {}, clipPath);
+  const content = Blockly.utils.dom.createSvgElement(
+      'g', {'clip-path': 'url(#' + clipId + ')'}, this.svgGroup_);
+  content.appendChild(this.workspace_.createDom());
+
+  this.scrollbarThumb_ = Blockly.utils.dom.createSvgElement('rect', {
+    'class': 'blocklyFieldFlydownScrollbar',
+    'display': 'none',
+  }, this.svgGroup_);
   return this.svgGroup_;
 };
 
@@ -38,8 +62,16 @@ Flydown.prototype.init = function(workspace) {
   // previously passed here was already ignored on Blockly 12.
   Blockly.Flyout.prototype.init.call(this, workspace);
   this.workspace_.setTheme(workspace.getTheme());
-  // The popup is sized to fit its blocks, so focusing one must not scroll it.
-  this.workspace_.scrollBoundsIntoView = () => {};
+  // Core scrolls through metrics this popup does not keep. Scroll our own way.
+  this.workspace_.scrollBoundsIntoView = (bounds, padding = 10) => {
+    this.scrollBoundsIntoView_(bounds, padding);
+  };
+  // Core's scrollbar would undo our translation; this popup draws its own.
+  if (this.workspace_.scrollbar) {
+    this.workspace_.scrollbar.setContainerVisible(false);
+  }
+  Blockly.browserEvents.bind(
+      this.scrollbarThumb_, 'pointerdown', this, this.onThumbPointerDown_);
 
   Blockly.browserEvents.bind(this.svgGroup_, 'keydown', this, (e) => {
     if (e.key !== 'Escape' || !this.isVisible()) {
@@ -82,9 +114,9 @@ Flydown.prototype.position = function() {
 };
 
 Flydown.prototype.showAt = function(xmlList, x, y) {
+  this.scrollY_ = 0;
   Blockly.Events.disable();
   try {
-
     this.show(xmlList);
   } finally {
     Blockly.Events.enable();
@@ -103,6 +135,8 @@ Flydown.prototype.showAt = function(xmlList, x, y) {
   path.push('a', margin, margin, 0, 0, 1, -margin, -margin); 
   path.push('z'); 
   this.svgBackground_.setAttribute('d', path.join(' '));
+  this.clipPath_.setAttribute('d', path.join(' '));
+  this.updateScroll_();
   this.svgGroup_.setAttribute('transform', 'translate(' + x + ', ' + y + ')');
 };
 
@@ -148,8 +182,109 @@ Flydown.prototype.reflowInternal_ = function() {
   const flydownWidth = maxRight * scale + margin;
   const flydownHeight = maxVisualBottom * scale + minTop * scale;
 
-  this.width_ = flydownWidth;
-  this.height_ = flydownHeight;
+  this.contentHeight_ = flydownHeight;
+  this.height_ = this.maxHeight_ > 0 ?
+      Math.min(flydownHeight, this.maxHeight_) : flydownHeight;
+  // Room for the scrollbar, beside the blocks rather than over them.
+  this.scrollbarGutter_ = this.getMaxScroll_() ? 2 * this.SCROLLBAR_WIDTH : 0;
+  this.width_ = flydownWidth + this.scrollbarGutter_;
+  // Core reflows again when a block in the flydown changes.
+  this.updateScroll_();
+};
+
+/** The furthest the contents can scroll, in screen pixels. */
+Flydown.prototype.getMaxScroll_ = function() {
+  return Math.max(0, this.contentHeight_ - this.height_);
+};
+
+/** Scrolls the contents to `y` screen pixels from the top. */
+Flydown.prototype.scrollTo_ = function(y) {
+  this.scrollY_ = y;
+  this.updateScroll_();
+};
+
+/** Clamps the scroll, then moves the blocks and the scrollbar thumb. */
+Flydown.prototype.updateScroll_ = function() {
+  const maxScroll = this.getMaxScroll_();
+  this.scrollY_ = Math.min(Math.max(0, this.scrollY_), maxScroll);
+  const ws = this.workspace_;
+  ws.scrollX = this.RTL ? this.scrollbarGutter_ || 0 : 0;
+  ws.scrollY = -this.scrollY_;
+  ws.translate(ws.scrollX, ws.scrollY);
+
+  const thumb = this.scrollbarThumb_;
+  if (!thumb) {
+    return;
+  }
+  if (!maxScroll) {
+    thumb.setAttribute('display', 'none');
+    return;
+  }
+  const margin = this.CORNER_RADIUS * ws.scale;
+  const width = this.SCROLLBAR_WIDTH;
+  const track = this.height_ - 2 * margin;
+  const length = Math.max(width * 3, track * this.height_ / this.contentHeight_);
+  const top = margin + (track - length) * this.scrollY_ / maxScroll;
+  const x = this.RTL ? width / 2 : this.width_ - width * 1.5;
+  thumb.setAttribute('display', 'block');
+  thumb.setAttribute('x', x);
+  thumb.setAttribute('y', top);
+  thumb.setAttribute('width', width);
+  thumb.setAttribute('height', length);
+  thumb.setAttribute('rx', width / 2);
+  this.thumbTrack_ = track - length;
+};
+
+// Core's version drives a scrollbar this popup does not use.
+Flydown.prototype.setMetrics_ = function() {};
+
+Flydown.prototype.wheel_ = function(e) {
+  const delta = Blockly.browserEvents.getScrollDeltaPixels(e);
+  if (delta.y && this.getMaxScroll_()) {
+    this.scrollTo_(this.scrollY_ + delta.y);
+  }
+  // Don't scroll the page or zoom the workspace.
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+/** Drags the scrollbar thumb, which also lets touch users scroll. */
+Flydown.prototype.onThumbPointerDown_ = function(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const thumb = this.scrollbarThumb_;
+  const startY = e.clientY;
+  const startScroll = this.scrollY_;
+  thumb.setPointerCapture(e.pointerId);
+  const onMove = (move) => {
+    if (this.thumbTrack_ > 0) {
+      const moved = move.clientY - startY;
+      this.scrollTo_(startScroll + moved * this.getMaxScroll_() / this.thumbTrack_);
+    }
+  };
+  const onEnd = () => {
+    thumb.removeEventListener('pointermove', onMove);
+    thumb.removeEventListener('pointerup', onEnd);
+    thumb.removeEventListener('pointercancel', onEnd);
+  };
+  thumb.addEventListener('pointermove', onMove);
+  thumb.addEventListener('pointerup', onEnd);
+  thumb.addEventListener('pointercancel', onEnd);
+};
+
+/** Scrolls so `bounds`, in workspace units, is visible. */
+Flydown.prototype.scrollBoundsIntoView_ = function(bounds, padding) {
+  if (!this.getMaxScroll_() || Blockly.Gesture.inProgress()) {
+    return;
+  }
+  const scale = this.workspace_.scale;
+  const top = bounds.top * scale - padding;
+  const bottom = bounds.bottom * scale + padding;
+  if (top < this.scrollY_) {
+    this.scrollTo_(top);
+  } else if (bottom > this.scrollY_ + this.height_) {
+    this.scrollTo_(Math.min(top, bottom - this.height_));
+  }
 };
 
 Flydown.prototype.onMouseMove_ = function(e) {

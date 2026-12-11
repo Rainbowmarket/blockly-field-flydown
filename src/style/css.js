@@ -17,5 +17,11 @@ export function registerCss(selector) {
     stroke: var(--flydown-bg-color) !important;
     stroke-width: 4;
   }
+  .blocklyFieldFlydownScrollbar {
+    fill: var(--flydown-bg-color);
+    fill-opacity: 0.8;
+    cursor: pointer;
+    touch-action: none;
+  }
   `;
 }
