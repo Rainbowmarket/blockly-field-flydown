@@ -5,6 +5,8 @@ export interface FieldTextInputWithFlydownFromJsonConfig
   /** XML for the flydown's blocks. `{{text}}` becomes the field's text. */
   xmlData?: string;
   displayLocation?: string;
+  /** Tallest the flydown may be, in screen pixels, before its blocks scroll. */
+  maxHeight?: number | null;
 }
 
 declare class Flydown extends Blockly.VerticalFlyout {
@@ -22,9 +24,19 @@ export class FieldTextInputWithFlydown extends Blockly.FieldTextInput {
   static readonly DISPLAY_BELOW: string;
   static readonly DISPLAY_RIGHT: string;
   static DISPLAY_LOCATION: string;
+  /**
+   * Default tallest a flydown may be, in screen pixels, before its blocks
+   * scroll. Null, the default, means no limit.
+   */
+  static MAX_HEIGHT: number | null;
 
   displayLocation: string;
   xmlData: string;
+  /** Overrides MAX_HEIGHT for this field. Null uses MAX_HEIGHT. */
+  maxHeight: number | null;
+
+  /** Sets maxHeight. Returns this field. */
+  setMaxHeight(maxHeight: number | null): this;
 
   constructor(name?: string, xmlData?: string, opt_displayLocation?: string);
 
