@@ -3,7 +3,7 @@
 `@naviyra/blockly-field-flydown` starts at 1.0.0. The 3.0.0 entry below, and its
 mentions of 2.0.0, use this plugin's earlier version numbering.
 
-## Unreleased
+## 1.2.0 (2026-12-11)
 
 ### Added
 
