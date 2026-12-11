@@ -1,6 +1,6 @@
 {
   "name": "@naviyra/blockly-field-flydown",
-  "version": "1.2.0",
+  "version": "1.1.2",
   "description": "Custom Blockly Input Fields with Flydown and Renderer Components",
   "main": "dist/index.js",
   "module": "src/index.js",
