@@ -1,18 +1,24 @@
 import * as Blockly from 'blockly/core';
-import { FieldTextInputWithFlydown } from './field/field_input_flydown_block.js';
-import { FieldFlydown } from './field/feald_flydown_init.js';
+import {FieldTextInputWithFlydown} from './field_text_input_with_flydown.js';
+import {FlydownManager} from './flydown_manager.js';
+import {FlydownPopup} from './flydown_popup.js';
 
-FieldTextInputWithFlydown.prototype.fieldCSSClassName = 'blocklyFieldFlydownField';
-FieldTextInputWithFlydown.prototype.flyoutCSSClassName = 'blocklyFieldFlydownFlydown';
+const FIELD_TYPE = 'field_text_input_with_flydown';
 
-if (!Blockly.registry.hasItem(Blockly.registry.Type.FIELD, 'field_text_input_with_flydown')) {
-  Blockly.registry.register(
-    Blockly.registry.Type.FIELD,
-    'field_text_input_with_flydown',
-    FieldTextInputWithFlydown
-  );
-} else {
-  console.warn('Field "field_text_input_with_flydown" is already registered.');
+/** Sets up workspaces for FieldTextInputWithFlydown. */
+class FieldFlydown {
+  static Flydown = FlydownPopup;
+
+  /** Call once for each injected workspace. Further calls do nothing. */
+  static init(workspace) {
+    FlydownManager.install(workspace);
+  }
 }
 
-export { FieldTextInputWithFlydown, FieldFlydown };
+if (Blockly.registry.hasItem(Blockly.registry.Type.FIELD, FIELD_TYPE)) {
+  console.warn(`Field "${FIELD_TYPE}" is already registered.`);
+} else {
+  Blockly.fieldRegistry.register(FIELD_TYPE, FieldTextInputWithFlydown);
+}
+
+export {FieldTextInputWithFlydown, FieldFlydown};
