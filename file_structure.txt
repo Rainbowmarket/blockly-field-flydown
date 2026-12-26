@@ -1,13 +1,14 @@
 blockly-field-flydown
     /dist/*
     /node_modules/*
-    /src/field/
-        feald_flydown_init.js
-        field_input_flydown_block.js
-        flydown.js
-    /src/style/
-        css.js
-    /src/index.js
+    /src/
+        block_template.js
+        field_text_input_with_flydown.js
+        flydown_manager.js
+        flydown_popup.js
+        index.d.ts
+        index.js
+        open_gestures.js
     /test/
         index.html
         index.js

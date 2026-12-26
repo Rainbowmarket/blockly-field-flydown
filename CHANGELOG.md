@@ -3,6 +3,29 @@
 `@naviyra/blockly-field-flydown` starts at 1.0.0. The 3.0.0 entry below, and its
 mentions of 2.0.0, use this plugin's earlier version numbering.
 
+## Unreleased
+
+### Changed
+
+- Replaced the code derived from MIT App Inventor's
+  `@mit-app-inventor/blockly-block-lexical-variables` (Apache-2.0) with a new
+  implementation. Versions up to 1.1.2 contain that code
+- The flydown's colours are SVG attributes, so your own CSS can override them
+- Hovering a field whose flydown is already open no longer rebuilds it
+
+### Removed
+
+These were undocumented:
+
+- `workspace.getFlydown()` and `workspace.flydown_`
+- The `blocklyFieldFlydownField`, `blocklyFieldFlydownFlydown` and
+  `blocklyFieldFlydownScrollbar` CSS classes, now `naviyraFlydownField`,
+  `naviyraFlydown` (with `naviyraFlydownPanel` inside) and `naviyraFlydownThumb`
+- The `--flydown-bg-color` CSS variable
+- The `fieldCSSClassName` and `flyoutCSSClassName` field properties
+
+`FieldFlydown.Flydown`'s constructor now takes a workspace instead of options.
+
 ## 1.1.2 (2026-12-11)
 
 ### Added

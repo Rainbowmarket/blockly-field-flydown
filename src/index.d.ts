@@ -4,15 +4,18 @@ export interface FieldTextInputWithFlydownFromJsonConfig
   extends Blockly.FieldTextInputFromJsonConfig {
   /** XML for the flydown's blocks. `{{text}}` becomes the field's text. */
   xmlData?: string;
+  /** Has no effect: the flydown always opens below the field. */
   displayLocation?: string;
   /** Tallest the flydown may be, in screen pixels, before its blocks scroll. */
   maxHeight?: number | null;
 }
 
 declare class Flydown extends Blockly.VerticalFlyout {
-  setCSSClass(newCSSClassName: string): void;
+  constructor(workspace: Blockly.WorkspaceSvg, onHide?: () => void);
+  /** Swaps the extra CSS class on the flydown's root element. */
+  setCSSClass(name: string): void;
   showAt(
-    xmlList: Blockly.utils.toolbox.FlyoutDefinition,
+    contents: Blockly.utils.toolbox.FlyoutDefinition,
     x: number,
     y: number,
   ): void;
@@ -30,6 +33,7 @@ export class FieldTextInputWithFlydown extends Blockly.FieldTextInput {
    */
   static MAX_HEIGHT: number | null;
 
+  /** Has no effect: the flydown always opens below the field. */
   displayLocation: string;
   xmlData: string;
   /** Overrides MAX_HEIGHT for this field. Null uses MAX_HEIGHT. */
@@ -38,7 +42,7 @@ export class FieldTextInputWithFlydown extends Blockly.FieldTextInput {
   /** Sets maxHeight. Returns this field. */
   setMaxHeight(maxHeight: number | null): this;
 
-  constructor(name?: string, xmlData?: string, opt_displayLocation?: string);
+  constructor(text?: string, xmlData?: string, displayLocation?: string);
 
   /** Hides the open flydown, if there is one. */
   static hide(): void;
